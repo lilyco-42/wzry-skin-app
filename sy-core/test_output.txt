@@ -1,0 +1,39 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/build/sy-core/d30784ff6a7bae04/out/sy_core-d30784ff6a7bae04)
+
+running 20 tests
+test config::tests::parses_inline_comments_and_whitespace ... ok
+test game_config::tests::new_file_defaults_to_removing_other_skins ... ok
+test game_config::tests::parses_and_serializes_game_config ... ok
+test game_config::tests::tracker_restores_previous_skin ... ok
+test history::tests::template_has_zero_records ... ok
+test game_config::tests::reproduces_record_hero_skin_change_logs ... ok
+test history::tests::parses_example_and_bad_line ... ok
+test maps::tests::parses_single_mapping ... ok
+test maps::tests::validates_libil2cpp_signature_probe ... ok
+test offsets::tests::mirrors_original_validation_rules ... ok
+test config::tests::parses_all_91_template_keys ... ok
+test offsets::tests::parses_real_offsets_fixture ... ok
+test peak::tests::parses_records_and_rejects_bad_lines ... ok
+test peak::tests::template_has_zero_records ... ok
+test silent::tests::five_second_grace_and_pause ... ok
+test proc::tests::finds_game_pid_by_cmdline ... ok
+test status::tests::chain_addresses_match_report_dumps ... ok
+test status::tests::status_log_matches_device_format ... ok
+test tests::feature_groups_cover_all_91_config_keys ... ok
+test maps::tests::matches_real_sy_base_and_bss_values ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/sy-core/ad2636946d3be5b3/out/sy_core-ad2636946d3be5b3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests sy_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

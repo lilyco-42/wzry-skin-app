@@ -1,0 +1,40 @@
+{
+  "result_type": "native_stop",
+  "steps": 16,
+  "output_count": 63,
+  "checks": {
+    "selinux_ok": true,
+    "security_start": true,
+    "config_init": true,
+    "game_version_check": true,
+    "game_found": true,
+    "offsets_loaded": true,
+    "libil2cpp_base": true,
+    "status_read_1": true,
+    "normal_mode": true,
+    "size:Sy离线偏移表.txt": true,
+    "size:Sy历史荣耀称号战力配置.py": true,
+    "size:Sy巅峰历程配置.py": true,
+    "size:Sy其他配置.py": true,
+    "size:Sy终止美化程序.sh": true,
+    "offset_table_8": true
+  },
+  "offsets": [
+    "0x3649c0",
+    "0x34130",
+    "0x389fa0",
+    "0x3a0fc0",
+    "0x3a3b20",
+    "0x3a2ca0",
+    "0x3a25e0",
+    "0x3a2b60"
+  ],
+  "templates": {
+    "/storage/emulated/0/Sy美化/Sy离线偏移表.txt": 136,
+    "/storage/emulated/0/Sy美化/Sy历史荣耀称号战力配置.py": 371,
+    "/storage/emulated/0/Sy美化/Sy巅峰历程配置.py": 244,
+    "/storage/emulated/0/Sy美化/Sy其他配置.py": 6568,
+    "/storage/emulated/0/Sy美化/Sy终止美化程序.sh": 95
+  },
+  "all_passed": true
+}

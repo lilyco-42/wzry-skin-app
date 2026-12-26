@@ -1,0 +1,26 @@
+== CFG coverage ==
+sk_check_game_version: entry=0x7b3 reachable=3436/3436 blocks=2262 end=0x5f61 tail_unused=9066 tail_pct=27.1%
+sk_main: entry=0x3c15 reachable=6060/6060 blocks=4108 end=0xb160 tail_unused=16441 tail_pct=26.6%
+sec_run_biz: entry=0x320c reachable=4634/4634 blocks=3011 end=0x8b8c tail_unused=12053 tail_pct=25.2%
+sec_auto_main: entry=0x1bf58 reachable=16202/16202 blocks=11647 end=0x1d5e1 tail_unused=46601 tail_pct=27.9%
+
+== Semantics randomized verification ==
+tested 5978 failed 0
+
+== Control handler verification ==
+{'bl': 291, 'blr': 5, 'ret': 4} fails 0
+
+== Generic A64 words decode check ==
+total 7941 invalid 0 unique_mnemonics 31 top [('str', 1624), ('cmp', 1620), ('ldr', 1095), ('ldrb', 818), ('fmov', 547), ('orr', 229), ('cset', 229), ('add', 203), ('fsub', 182), ('ucvtf', 180), ('udiv', 175), ('fmul', 120)]
+
+== Devirtualized outputs ==
+/home/lilyco/wzry-unpack/devirt/sk_check_game_version.asm lines 4291
+/home/lilyco/wzry-unpack/devirt/sk_main.asm lines 7775
+/home/lilyco/wzry-unpack/devirt/sec_run_biz.asm lines 6025
+/home/lilyco/wzry-unpack/devirt/sec_auto_main.asm lines 20555
+
+== Function entries / first instructions ==
+sk_check_game_version 0x7b3 -> str d8, [sp, #-0x70]!
+sk_main 0x3c15 -> stp d13, d12, [sp, #-0x90]!
+sec_run_biz 0x320c -> stp d9, d8, [sp, #-0x70]!
+sec_auto_main 0x1bf58 -> stp d15, d14, [sp, #-0xa0]!

@@ -1,0 +1,120 @@
+$ sy-core features
+local_version = 7.5
+supported_game_versions = ["12.1.1.1"]
+config_path = /storage/emulated/0/Sy美化/Sy其他配置.py
+offsets_path = /storage/emulated/0/Sy美化/Sy离线偏移表.txt
+peak_path = /storage/emulated/0/Sy美化/Sy巅峰历程配置.py
+honor_path = /storage/emulated/0/Sy美化/Sy历史荣耀称号战力配置.py
+game_config_path = /data/user/0/com.tencent.tmgp.sgame/files/sy美化配置.txt
+config_keys = 91 (covered=true)
+[资源与补特效] 补特效模式, 开启原皮美化音效, 开启星传说皮肤, 只开启皮肤功能
+[主页开关] 关闭主页功能, 修复主页无效果
+[皮肤开关] 关闭皮肤功能, 移除其余人皮肤
+[局内环境] 自定义刷新率, 人机识别, 随机队友敌人巅峰分国标, 随机其余人名字, 随机巅峰召唤师名字, 随机顶级选手名字
+[主页展示] 自定义全局昵称, 主页称号英雄, 主页称号排名, 主页称号国标, 主页标识, 主页头像框, 贵族等级, 主页装扮背景, 主页背景英雄, 主页背景皮肤, 主页团队之光, 主页状态, 开启小魔方, 主页标签, 开启巅峰赛, 排位界面为王者段位, 开启历史王者印记数量, 主页王者段位, 信誉等级
+[巅峰分路/战力] 游走巅峰分数, 打野巅峰分数, 发育巅峰分数, 中路巅峰分数, 对抗巅峰分数, 游走巅峰排名, 打野巅峰排名, 发育巅峰排名, 中路巅峰排名, 对抗巅峰排名, 巅峰分路排名, 巅峰系数, 游走分路战力, 打野分路战力, 发育分路战力, 中路分路战力, 对抗分路战力
+[个人数据] 当前星数, 排位界面最高星数, 历史王者印记数量, 战令等级, 英雄数量, 皮肤数量, 对战场次, 对战被赞, 图鉴等级, 游戏天数, 总人气值, 主页点赞, 鲜花数量, 星会员等级, 开启收藏家印记称号, 收藏家紫色标识, 收藏家标识等级, 5V5赛季, 5V5历史
+[局内展示] 局内头像框, 局内贵族等级, 局内国标, 局内战区排名, 局内巅峰框排名, 局内称号标签, 局内分路标段数战力, 局内分路标称号等级, 局内分路标称号样式, 局内分路标称号排名, 局内分路标总榜等级
+[主题定制] 按键总开关, 独立按键, 击败播报, 回城特效, 击败特效, 移动拖尾, 灵宝皮肤, 小兵皮肤, 天幕
+[历史修改] 修改荣耀称号历史战力, 修改巅峰历程
+example status: [status-read] addr=000000763d7881f4 bytes=0000000000000004 got=0000000000000004 value=0000000000000001
+
+$ sy-core parse-config fixtures/Sy其他配置.py
+parsed_keys=91 template_complete=true
+补特效模式 = "0"
+关闭主页功能 = "0"
+关闭皮肤功能 = "0"
+移除其余人皮肤 = "1"
+自定义刷新率 = "144"
+只开启皮肤功能 = "0"
+主页称号英雄 = "1005"
+修改巅峰历程 = "0"
+
+$ sy-core parse-offsets fixtures/Sy离线偏移表.txt
+offset_state = 1
+offset[0] = 0x3649c0
+offset[1] = 0x34130
+offset[2] = 0x389fa0
+offset[3] = 0x3a0fc0
+offset[4] = 0x3a3b20
+offset[5] = 0x3a2ca0
+offset[6] = 0x3a25e0
+offset[7] = 0x3a2b60
+libGameCore_xa + offset[0] = 0x76388669c0
+libGameCore_xa + offset[1] = 0x7638536130
+libGameCore_xa + offset[2] = 0x763888bfa0
+libGameCore_xa + offset[3] = 0x76388a2fc0
+libGameCore_xa + offset[4] = 0x76388a5b20
+libGameCore_xa + offset[5] = 0x76388a4ca0
+libGameCore_xa + offset[6] = 0x76388a45e0
+libGameCore_xa + offset[7] = 0x76388a4b60
+
+$ sy-core scan-maps fixtures/game_maps_subset.txt
+mappings = 45
+libGameCore_bss_startadr = 763d771000
+libGameCore_xa = 7638502000
+Found libil2cpp_xa = 0x76e0800000
+libil2cpp_bss_startadr = 76ee10b000
+libPixVideo_bss_startadr = 77298be000
+libunity_bss_startadr = 77158c8000
+
+$ sy-core parse-peak fixtures/Sy巅峰历程配置.py
+尝试打开Sy巅峰历程美化配置文件: fixtures/Sy巅峰历程配置.py
+Sy巅峰历程美化配置读取完成，总计 0 条数据
+records = 0
+
+$ sy-core parse-honor fixtures/Sy历史荣耀称号战力配置.py
+尝试打开Sy历史荣耀称号战力美化配置文件: fixtures/Sy历史荣耀称号战力配置.py
+Sy历史荣耀称号战力美化配置读取完成，总计 0 条数据
+records = 0
+
+$ sy-core silent-demo
+[状态变更] 静默模式: 开启
+[2s] 静默模式中，五秒内继续执行部分操作...
+[6.001s] 静默模式已超过五秒，全局暂停操作
+[状态变更] 静默模式: 关闭
+
+$ sy-core update-skin --file /tmp/opencode/sy_game_config_demo.txt --hero 531 --skin 2
+【recordHeroSkinChange调用】英雄: 531, 皮肤: 2
+【处理路径】/tmp/opencode/sy_game_config_demo.txt
+【目录存在】 /data/user/0/com.tencent.tmgp.sgame/files
+【开始更新】路径: /tmp/opencode/sy_game_config_demo.txt, 英雄: 531, 皮肤: 2
+【添加新记录】英雄: 531 皮肤: 2
+【写入配置】移除其余人皮肤 = 1
+【写入配置】补特效模式 = 0
+【写入成功】共写入 1 条配置到: /tmp/opencode/sy_game_config_demo.txt
+written_entries=1 hero_skins=[(531, 2)]
+
+$ sy-core update-skin --file /tmp/opencode/sy_game_config_demo.txt --hero 106 --skin 5
+【recordHeroSkinChange调用】英雄: 106, 皮肤: 5
+【处理路径】/tmp/opencode/sy_game_config_demo.txt
+【目录存在】 /data/user/0/com.tencent.tmgp.sgame/files
+【开始更新】路径: /tmp/opencode/sy_game_config_demo.txt, 英雄: 106, 皮肤: 5
+【读取成功】打开配置文件: /tmp/opencode/sy_game_config_demo.txt
+【保留记录】英雄: 531 皮肤: 2
+【添加新记录】英雄: 106 皮肤: 5
+【写入配置】移除其余人皮肤 = 1
+【写入配置】补特效模式 = 0
+【写入成功】共写入 2 条配置到: /tmp/opencode/sy_game_config_demo.txt
+written_entries=2 hero_skins=[(531, 2), (106, 5)]
+
+$ sy-core update-skin --file /tmp/opencode/sy_game_config_demo.txt --hero 531 --skin 3
+【recordHeroSkinChange调用】英雄: 531, 皮肤: 3
+【处理路径】/tmp/opencode/sy_game_config_demo.txt
+【目录存在】 /data/user/0/com.tencent.tmgp.sgame/files
+【开始更新】路径: /tmp/opencode/sy_game_config_demo.txt, 英雄: 531, 皮肤: 3
+【读取成功】打开配置文件: /tmp/opencode/sy_game_config_demo.txt
+【移除旧记录】英雄: 531 皮肤: 2
+【保留记录】英雄: 106 皮肤: 5
+【添加新记录】英雄: 531 皮肤: 3
+【写入配置】移除其余人皮肤 = 1
+【写入配置】补特效模式 = 0
+【写入成功】共写入 2 条配置到: /tmp/opencode/sy_game_config_demo.txt
+written_entries=2 hero_skins=[(106, 5), (531, 3)]
+
+--- file after updates ---
+移除其余人皮肤 = 1
+补特效模式 = 0
+
+106 5
+531 3

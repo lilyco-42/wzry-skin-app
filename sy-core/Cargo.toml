@@ -1,0 +1,14 @@
+[package]
+name = "sy-core"
+version = "0.1.0"
+edition = "2021"
+description = "Rewritten core of the reverse-engineered Sy 美化 program (offline config/offsets/maps/skin-state logic)"
+license = "MIT"
+
+[lib]
+name = "sy_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sy-core"
+path = "src/main.rs"
