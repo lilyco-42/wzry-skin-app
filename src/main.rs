@@ -20,6 +20,8 @@ const SY_CONFIG: &str = "/storage/emulated/0/Sy美化/Sy其他配置.py";
 const SY_GAME_MAP: &str = "/data/data/com.tencent.tmgp.sgame/files/sy美化配置.txt";
 const LOG_FILE: &str = "/data/local/tmp/wzry-skin-sy.log";
 const EMBEDDED_INDEX_HTML: &str = include_str!("../web/embedded/index.html");
+static EMBEDDED_WEB: include_dir::Dir<'static> =
+    include_dir::include_dir!("$CARGO_MANIFEST_DIR/web/public");
 
 // 0 = unknown, 1 = root, 2 = denied
 static ROOT_STATE: AtomicU8 = AtomicU8::new(0);
@@ -872,6 +874,11 @@ fn serve_static(stream: &mut TcpStream, raw_path: &str) {
             EMBEDDED_INDEX_HTML.as_bytes(),
             true,
         );
+        return;
+    }
+    if let Some(file) = EMBEDDED_WEB.get_file(rel) {
+        let mime = mime_for(Path::new(rel));
+        respond(stream, "200 OK", mime, file.contents(), false);
         return;
     }
     let base = web_dist_dir();

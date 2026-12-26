@@ -7,7 +7,7 @@
 - `wzry-skin-app`（本仓库）：本地 HTTP 服务、静态页面内嵌（`include_str!`）、Root/游戏进程检测、应用/停止 Sy、`/api/sy/*` 配置读写
 - `sy_launcher.rs`：校验并加载本地 `payload/program` + `payload/offsets.txt`（SHA-256 校验），以受管子进程方式启动 Sy 负载
 - `syconfig.rs` + `vendor/sycfg`：纯 Rust 实现 Sy `SYCFG01` 配置格式（编译/校验/读写 `Sy其他配置.py` 等 3 个文件），等价于旧 `skin-rs` 工具链
-- `web/embedded/index.html`：纯 HTML/CSS/JS 页面内嵌进二进制（不再需要 React / Node 构建）
+- `web/embedded/index.html` + `web/public/`：纯 HTML/CSS/JS 页面、`heroes.json` 和全部英雄/皮肤图片经 `include_str!` / `include_dir!` 内嵌进二进制（不再需要 React / Node 构建，也不依赖 `web/dist`）
 
 ## 接口
 
