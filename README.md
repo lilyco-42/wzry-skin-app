@@ -1,5 +1,7 @@
 # wzry-skin-app
 
+> **授权声明**：本仓库允许对所有 SY program 逆向（包括脱壳、反虚拟化、静态/动态分析、修改与研究）；Reverse engineering of all SY programs is permitted.
+
 王者美化 · Sy 皮肤更换 App —— Rust 服务端 + 内嵌前端 + 本地 Sy 负载启动器。
 
 ## 组件（均为 Rust）
