@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0c0e" />
+<title>王者美化 · 皮肤更换</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0c0e; --panel:#111317; --line:rgba(255,255,255,.07); --amber:#fde68a; --text:#e4e4e7; --muted:#71717a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  header { position:sticky; top:0; z-index:20; border-bottom:1px solid var(--line); background:rgba(11,12,14,.85); backdrop-filter:blur(10px); }
+  .bar { max-width:1120px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .logo { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.04); font-size:18px; }
+  h1 { margin:0; font-size:15px; letter-spacing:-.01em; }
+  .sub { margin:0; font-size:11px; color:var(--muted); }
+  .dots { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .dot { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#a1a1aa; white-space:nowrap; }
+  .dot i { width:6px; height:6px; border-radius:999px; background:#52525b; }
+  .dot.on i { background:#34d399; }
+  .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:transparent; color:#a1a1aa; }
+  .icon-btn:hover { background:rgba(255,255,255,.05); color:#f4f4f5; }
+  main { max-width:1120px; margin:0 auto; padding:20px 16px 56px; display:grid; gap:20px; grid-template-columns:1fr; }
+  @media (min-width:960px) { main { grid-template-columns:280px minmax(0,1fr); } aside { position:sticky; top:72px; align-self:start; } }
+  input[type=search] { width:100%; height:44px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:#f4f4f5; padding:0 16px; outline:none; font-size:14px; }
+  input[type=search]:focus { border-color:rgba(253,230,138,.4); }
+  .list-head { display:flex; justify-content:space-between; margin:14px 4px 8px; font-size:12px; color:var(--muted); }
+  .heroes { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; max-height:34vh; overflow-y:auto; }
+  @media (min-width:960px) { .heroes { grid-template-columns:repeat(4, minmax(0,1fr)); max-height:calc(100vh - 190px); } }
+  .hero { position:relative; padding:0; border-radius:8px; overflow:hidden; border:1px solid var(--line); background:#18181b; }
+  .hero.active { border-color:rgba(253,230,138,.8); box-shadow:0 0 0 1px rgba(253,230,138,.3); }
+  .hero img { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+  .hero span { position:absolute; left:0; right:0; bottom:0; padding:14px 4px 4px; font-size:10px; text-align:left; background:linear-gradient(to top, rgba(0,0,0,.9), transparent); }
+  .hero b { position:absolute; top:4px; right:4px; width:14px; height:14px; border-radius:999px; background:var(--amber); color:#000; font-size:10px; display:none; place-items:center; }
+  .hero.active b { display:grid; }
+  .card { border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; }
+  .banner { position:relative; padding:20px; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; min-height:150px; }
+  .banner .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.35; filter:blur(14px); transform:scale(1.1); }
+  .banner .shade { position:absolute; inset:0; background:linear-gradient(90deg, var(--bg), rgba(11,12,14,.85), rgba(11,12,14,.3)); }
+  .banner .info { position:relative; min-width:0; }
+  .eyebrow { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(253,230,138,.7); margin:0; }
+  .banner h2 { margin:4px 0 0; font-size:26px; }
+  .skin-name { margin-top:8px; color:rgba(254,243,199,.9); font-size:14px; }
+  .avatar { position:relative; width:72px; height:72px; border-radius:12px; border:1px solid rgba(255,255,255,.15); object-fit:cover; flex-shrink:0; }
+  .section { padding:16px; }
+  .section h3 { margin:0; font-size:14px; font-weight:500; color:#d4d4d8; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .skins { display:flex; gap:10px; overflow-x:auto; padding:2px 0 8px; }
+  .skin { flex:0 0 150px; padding:0; text-align:left; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#18181b; color:#d4d4d8; }
+  .skin.active { border-color:rgba(253,230,138,.8); box-shadow:0 0 0 1px rgba(253,230,138,.3); }
+  .skin .thumb { position:relative; width:100%; aspect-ratio:16/10; background:#000; overflow:hidden; }
+  .skin .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .skin .idx { position:absolute; left:6px; top:6px; background:rgba(0,0,0,.6); border-radius:6px; padding:1px 6px; font-size:10px; color:#d4d4d8; }
+  .skin .name { padding:8px 10px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .actions { padding:16px; }
+  .actions-head { display:flex; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .switch { display:flex; align-items:center; gap:8px; font-size:12px; color:#a1a1aa; flex-shrink:0; background:none; border:0; padding:0; }
+  .track { position:relative; width:36px; height:20px; border-radius:999px; background:#3f3f46; transition:.15s; }
+  .track.on { background:rgba(253,230,138,.9); }
+  .knob { position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:999px; background:var(--bg); transition:.15s; }
+  .track.on .knob { left:18px; }
+  .btn { height:48px; border-radius:12px; border:0; padding:0 20px; font-size:15px; font-weight:600; background:var(--amber); color:#000; width:100%; }
+  .btn.secondary { background:rgba(255,255,255,.06); color:#e4e4e7; border:1px solid var(--line); font-weight:500; }
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .tip { font-size:12px; color:var(--muted); margin:0 0 12px; line-height:1.6; }
+  .msg { margin-top:12px; font-size:13px; color:#fcd34d; min-height:18px; }
+  .result { margin-top:10px; font-size:13px; color:#a1a1aa; }
+  .log { margin:12px 0 0; padding:12px; border-radius:10px; background:#09090b; border:1px solid var(--line); font:12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color:#a1a1aa; max-height:200px; overflow:auto; white-space:pre-wrap; display:none; }
+  .log.open { display:block; }
+  .toast { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(253,230,138,.08); border:1px solid rgba(253,230,138,.2); color:#fef3c7; font-size:13px; display:none; }
+  .toast.open { display:block; }
+  .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:24px 0; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="logo">🎮</div>
+      <div>
+        <h1>王者美化</h1>
+        <p class="sub">皮肤更换 · Sy</p>
+      </div>
+    </div>
+    <div class="dots">
+      <span class="dot" id="dot-root"><i></i><span>检测中</span></span>
+      <span class="dot" id="dot-game"><i></i><span>游戏未开</span></span>
+      <span class="dot" id="dot-sy"><i></i><span>Sy 停止</span></span>
+      <button class="icon-btn" id="refresh" title="刷新状态" aria-label="刷新状态">⟳</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <input id="query" type="search" placeholder="搜索英雄 / 称号 / ID" autocomplete="off" />
+    <div class="list-head"><span>英雄</span><span id="hero-count">0 / 0</span></div>
+    <div class="heroes" id="heroes"></div>
+  </aside>
+
+  <section>
+    <div class="card">
+      <div class="banner">
+        <img class="bg" id="banner-bg" alt="" />
+        <div class="shade"></div>
+        <div class="info">
+          <p class="eyebrow" id="hero-eyebrow">Hero</p>
+          <h2 id="hero-name">加载中…</h2>
+          <div class="skin-name" id="active-skin-name"></div>
+        </div>
+        <img class="avatar" id="hero-avatar" alt="" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="row">
+        <h3>选择皮肤</h3>
+        <span class="muted" id="skin-count"></span>
+      </div>
+      <div class="skins" id="skins"></div>
+    </div>
+
+    <div class="card actions">
+      <div class="actions-head">
+        <div>
+          <h3>应用皮肤</h3>
+          <p class="tip" style="margin-top:4px">选将时选好英雄，再点一下想要的皮肤格子（灰色也能点），Sy 会自动跟随；已运行时点下方按钮只设目标、不会重启 Sy（局内不能热切换，需下一局）</p>
+        </div>
+        <button class="switch" id="lite-switch" role="switch" aria-checked="true">
+          <span>仅皮肤模式</span>
+          <span class="track on" id="lite-track"><span class="knob"></span></span>
+        </button>
+      </div>
+
+      <div id="root-box" class="toast open">需要 Root 权限才能启动 Sy 美化
+        <div style="margin-top:10px"><button class="btn" id="btn-root">申请 Root 权限</button></div>
+      </div>
+
+      <div id="apply-box" style="display:none">
+        <div class="btn-row">
+          <button class="btn" id="btn-apply" style="flex:1">应用皮肤</button>
+          <button class="btn secondary" id="btn-stop" style="width:auto">停止 Sy</button>
+        </div>
+      </div>
+
+      <div class="msg" id="message">正在加载英雄素材...</div>
+      <div class="result" id="result"></div>
+      <button class="btn secondary" id="btn-log" style="margin-top:10px;height:38px;font-size:13px">显示日志</button>
+      <pre class="log" id="log"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { heroes: [], heroId: 531, skinIndex: 1, query: "", lite: true, status: null, result: null, busy: null, showLogs: false };
+  const imgFallback = (el, fallback) => { el.onerror = null; el.src = fallback; };
+
+  function hero() { return state.heroes.find((h) => h.id === state.heroId) || null; }
+  function skin() {
+    const h = hero();
+    if (!h) return null;
+    return h.skins.find((s) => s.index === state.skinIndex) || h.skins[0] || null;
+  }
+  function skinSrc(s, h) { return (s && (s.local || s.remote)) || h.avatar; }
+
+  function renderDots() {
+    const s = state.status;
+    const root = $('dot-root'), game = $('dot-game'), sy = $('dot-sy');
+    root.classList.toggle('on', !!s?.root);
+    root.lastElementChild.textContent = s ? (s.root ? 'Root' : '未授权') : '检测中';
+    game.classList.toggle('on', !!s?.game_running);
+    game.lastElementChild.textContent = s?.game_running ? '游戏运行' : '游戏未开';
+    sy.classList.toggle('on', !!s?.sy_running);
+    sy.lastElementChild.textContent = s?.sy_running ? 'Sy 运行' : 'Sy 停止';
+    const needRoot = !s?.root;
+    $('root-box').style.display = needRoot ? 'block' : 'none';
+    $('apply-box').style.display = needRoot ? 'none' : 'block';
+    const logs = (s?.log_tail?.length ? s.log_tail : (state.result?.log_tail || []));
+    $('log').textContent = logs.join('\n');
+  }
+
+  function renderHeroes() {
+    const q = state.query.trim().toLowerCase();
+    const list = !q ? state.heroes : state.heroes.filter((h) =>
+      h.name.toLowerCase().includes(q) || String(h.id).includes(q) || (h.title || '').toLowerCase().includes(q));
+    $('hero-count').textContent = `${list.length} / ${state.heroes.length}`;
+    const box = $('heroes');
+    box.innerHTML = '';
+    if (!list.length) {
+      const p = document.createElement('p'); p.className = 'empty'; p.textContent = '没有找到英雄'; box.appendChild(p);
+      return;
+    }
+    for (const h of list) {
+      const b = document.createElement('button');
+      b.className = 'hero' + (h.id === state.heroId ? ' active' : '');
+      b.title = `${h.name} · ${h.title || ''}`;
+      b.innerHTML = `<img loading="lazy" alt=""><span></span><b>✓</b>`;
+      b.querySelector('img').src = h.avatar;
+      b.querySelector('span').textContent = h.name;
+      b.addEventListener('click', () => pickHero(h));
+      box.appendChild(b);
+    }
+  }
+
+  function renderDetail() {
+    const h = hero(), s = skin();
+    if (!h || !s) return;
+    $('banner-bg').src = skinSrc(s, h);
+    $('banner-bg').onerror = () => imgFallback($('banner-bg'), h.avatar);
+    $('hero-eyebrow').textContent = `Hero ${h.id} · ${h.title || '王者荣耀'}`;
+    $('hero-name').textContent = h.name;
+    $('active-skin-name').textContent = `✨ ${s.name}`;
+    $('hero-avatar').src = h.avatar;
+    $('skin-count').textContent = `${state.skinIndex} / ${h.skins.length}`;
+    const box = $('skins');
+    box.innerHTML = '';
+    for (const sk of h.skins) {
+      const b = document.createElement('button');
+      b.className = 'skin' + (sk.index === state.skinIndex ? ' active' : '');
+      b.innerHTML = `<div class="thumb"><img loading="lazy" alt=""><span class="idx"></span></div><div class="name"></div>`;
+      const img = b.querySelector('img');
+      img.src = skinSrc(sk, h);
+      img.onerror = () => imgFallback(img, h.avatar);
+      b.querySelector('.idx').textContent = String(sk.index).padStart(2, '0');
+      b.querySelector('.name').textContent = sk.name;
+      b.addEventListener('click', () => { state.skinIndex = sk.index; renderDetail(); });
+      box.appendChild(b);
+    }
+  }
+
+  function pickHero(h) {
+    state.heroId = h.id;
+    const target = h.skins.find((s) => s.name.includes('炽阳神光')) || h.skins[0];
+    state.skinIndex = target ? target.index : 1;
+    renderHeroes();
+    renderDetail();
+  }
+
+  function setBusy(v) {
+    state.busy = v;
+    $('btn-apply').disabled = v !== null;
+    $('btn-root').disabled = v !== null;
+    $('btn-stop').disabled = v !== null;
+    $('btn-apply').textContent = v === 'apply' ? '处理中…' : '应用皮肤';
+  }
+  function setMessage(t) { $('message').textContent = t; }
+  function setResult(r) {
+    state.result = r;
+    const el = $('result');
+    if (!r) { el.textContent = ''; return; }
+    el.textContent = `${r.ok && r.applied ? '✓ ' : ''}${r.message || (r.applied ? '美化成功' : '已启动 Sy')}`;
+  }
+
+  async function refreshStatus() {
+    try {
+      const res = await fetch('/api/status');
+      if (res.ok) {
+        state.status = await res.json();
+        state.lite = state.status.lite;
+        $('lite-track').classList.toggle('on', state.lite);
+        $('lite-switch').setAttribute('aria-checked', String(state.lite));
+        renderDots();
+      }
+    } catch { /* 后端未启动时保持 UI 可用 */ }
+  }
+
+  async function requestRoot() {
+    setBusy('root');
+    setMessage('正在申请 Root 权限，请在系统弹窗中点击允许...');
+    try {
+      const res = await fetch('/api/root', { method: 'POST' });
+      const data = await res.json();
+      setMessage(data.root ? 'Root 权限已授权' : 'Root 权限被拒绝，请确认 KernelSU 授权');
+      await refreshStatus();
+    } catch (e) { setMessage(`申请 Root 失败：${String(e)}`); }
+    finally { setBusy(null); }
+  }
+
+  async function applySkin() {
+    const h = hero(), s = skin();
+    if (!h || !s) return;
+    setBusy('apply');
+    setResult(null);
+    setMessage(`正在为 ${h.name} · ${s.name} 启动 Sy 美化...`);
+    const req = { hero_id: h.id, hero_name: h.name, skin_index: s.index, skin_name: s.name, lite: state.lite };
+    try {
+      const res = await fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) });
+      const data = await res.json();
+      setResult(data);
+      setMessage(data.message || (data.applied ? '美化成功' : '已启动 Sy'));
+      await refreshStatus();
+    } catch {
+      setMessage('请求已发送，正在确认结果（切到游戏后返回本页可看到最终状态）...');
+      for (let i = 0; i < 25; i++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        try {
+          const s2 = await fetch('/api/status').then((r) => r.json());
+          state.status = s2;
+          renderDots();
+          const la = s2.last_apply;
+          if (la && la.hero_id === h.id && la.skin_index === s.index) {
+            setResult(la);
+            setMessage(la.message || (la.applied ? '美化成功' : '已处理'));
+            break;
+          }
+        } catch { /* 继续轮询 */ }
+      }
+    } finally { setBusy(null); }
+  }
+
+  async function stopSy() {
+    setBusy('stop');
+    try {
+      const res = await fetch('/api/stop', { method: 'POST' });
+      const data = await res.json();
+      setMessage(data.message || 'Sy 已停止');
+      await refreshStatus();
+    } catch (e) { setMessage(`停止 Sy 失败：${String(e)}`); }
+    finally { setBusy(null); }
+  }
+
+  $('query').addEventListener('input', (e) => { state.query = e.target.value; renderHeroes(); });
+  $('refresh').addEventListener('click', () => refreshStatus());
+  $('btn-root').addEventListener('click', requestRoot);
+  $('btn-apply').addEventListener('click', applySkin);
+  $('btn-stop').addEventListener('click', stopSy);
+  $('lite-switch').addEventListener('click', () => {
+    state.lite = !state.lite;
+    $('lite-track').classList.toggle('on', state.lite);
+    $('lite-switch').setAttribute('aria-checked', String(state.lite));
+  });
+  $('btn-log').addEventListener('click', () => {
+    state.showLogs = !state.showLogs;
+    $('log').classList.toggle('open', state.showLogs);
+    $('btn-log').textContent = state.showLogs ? '隐藏日志' : '显示日志';
+  });
+
+  fetch('/data/heroes.json')
+    .then((r) => r.json())
+    .then((data) => {
+      state.heroes = data;
+      const jing = data.find((h) => h.id === 531) || data[0];
+      if (jing) {
+        state.heroId = jing.id;
+        const target = jing.skins.find((s) => s.name.includes('炽阳神光')) || jing.skins[0];
+        state.skinIndex = target ? target.index : 1;
+      }
+      renderHeroes();
+      renderDetail();
+      setMessage('素材已就绪，正在检查 Root 与 Sy 状态...');
+    })
+    .catch(() => setMessage('英雄素材加载失败'));
+
+  refreshStatus();
+  setInterval(refreshStatus, 5000);
+})();
+</script>
+</body>
+</html>

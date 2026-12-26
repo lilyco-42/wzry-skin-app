@@ -1,0 +1,11 @@
+/target/
+/payload/
+/web/node_modules/
+/web/dist/
+/web/src/
+/web/package.json
+/web/package-lock.json
+/web/tsconfig.json
+/web/tsconfig.tsbuildinfo
+/web/vite.config.ts
+/web/index.html
