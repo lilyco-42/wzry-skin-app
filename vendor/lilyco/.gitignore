@@ -1,0 +1,32 @@
+**/target/
+.env
+
+# laic 端到端验证的临时产物（pxl/sprite/render 输出，单个可达 12 MB）
+tmp/
+apps/asset-studio/ui/node_modules/
+apps/asset-studio/build/
+apps/asset-studio/dist/
+apps/asset-studio/evidence/
+**/__pycache__/
+apps/vision-studio/ui/node_modules/
+apps/vision-studio/frontend/
+apps/vision-studio/bin/
+apps/vision-studio/dist/
+apps/vision-studio/build/
+apps/vision-studio/evidence/
+apps/vision-studio/*.spec
+apps/vision-studio/THIRD-PARTY-NOTICES.json
+apps/vision-studio/tests/*.png
+
+# GitHub Pages 构建产物（源在 site/，由 site/build.py 生成）
+site/dist/
+# lilyco-manager 运行时数据库
+*.sqlite
+*.sqlite-journal
+# Android WebView 模板构建产物与调试密钥
+lilyco-web2cli/android-template/build/
+*.keystore
+
+# 通用前端/构建产物（新 app 无需再逐条登记）
+**/node_modules/
+*.tsbuildinfo

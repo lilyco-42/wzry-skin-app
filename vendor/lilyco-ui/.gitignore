@@ -1,0 +1,8 @@
+node_modules/
+bun.lock
+web/dist/
+web/dist-lib/
+*.bak
+web/src/components/cowardly-witch/moonlight.generated.css
+
+/artifacts/lyco-team-lilyco-ui-*.tgz
