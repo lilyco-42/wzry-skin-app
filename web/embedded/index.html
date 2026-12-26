@@ -73,6 +73,16 @@
   .log.open { display:block; }
   .toast { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(253,230,138,.08); border:1px solid rgba(253,230,138,.2); color:#fef3c7; font-size:13px; display:none; }
   .toast.open { display:block; }
+  .cfg { margin-top:12px; display:none; }
+  .cfg.open { display:block; }
+  .cfg-head { display:flex; gap:8px; margin-bottom:8px; }
+  .cfg-head input { height:36px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:#f4f4f5; padding:0 12px; font-size:13px; flex:1; outline:none; }
+  .cfg-list { max-height:320px; overflow-y:auto; border:1px solid var(--line); border-radius:12px; background:#09090b; }
+  .cfg-row { display:flex; align-items:center; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(255,255,255,.04); font-size:12px; }
+  .cfg-row:last-child { border-bottom:0; }
+  .cfg-row label { flex:1; min-width:0; color:#d4d4d8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cfg-row input { width:110px; height:28px; border-radius:8px; border:1px solid var(--line); background:#18181b; color:#fde68a; padding:0 8px; font-size:12px; text-align:right; outline:none; }
+  .cfg-row input:focus { border-color:rgba(253,230,138,.5); }
   .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:24px 0; font-size:13px; }
 </style>
 </head>
@@ -151,6 +161,14 @@
       <div class="result" id="result"></div>
       <button class="btn secondary" id="btn-log" style="margin-top:10px;height:38px;font-size:13px">显示日志</button>
       <pre class="log" id="log"></pre>
+      <button class="btn secondary" id="btn-cfg" style="margin-top:8px;height:38px;font-size:13px">Sy 配置</button>
+      <div class="cfg" id="cfg-panel">
+        <div class="cfg-head">
+          <input id="cfg-query" type="search" placeholder="搜索配置项" autocomplete="off" />
+          <button class="btn secondary" id="cfg-reload" style="width:auto;height:36px;padding:0 12px;font-size:12px">刷新</button>
+        </div>
+        <div class="cfg-list" id="cfg-list"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -335,6 +353,53 @@
     $('lite-track').classList.toggle('on', state.lite);
     $('lite-switch').setAttribute('aria-checked', String(state.lite));
   });
+  let syConfig = [];
+  function renderSyConfig() {
+    const q = ($('cfg-query').value || '').trim().toLowerCase();
+    const list = !q ? syConfig : syConfig.filter((e) => e.key.toLowerCase().includes(q) || (e.comment || '').toLowerCase().includes(q));
+    const box = $('cfg-list');
+    box.innerHTML = '';
+    if (!list.length) {
+      const p = document.createElement('div'); p.className = 'cfg-row'; p.textContent = '没有匹配的配置项'; box.appendChild(p);
+      return;
+    }
+    for (const e of list) {
+      const row = document.createElement('div'); row.className = 'cfg-row';
+      const label = document.createElement('label'); label.textContent = e.key; label.title = e.comment || e.key;
+      const input = document.createElement('input');
+      input.value = e.value;
+      input.addEventListener('change', async () => {
+        try {
+          const res = await fetch('/api/sy/set', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: e.key, value: input.value }) });
+          const data = await res.json();
+          if (data.ok) {
+            syConfig = data.entries || syConfig;
+            setMessage(`已保存：${e.key}=${input.value}`);
+          } else {
+            setMessage(`保存失败：${data.message || '未知错误'}`);
+            input.value = e.value;
+          }
+        } catch (err) { setMessage(`保存失败：${String(err)}`); input.value = e.value; }
+      });
+      row.appendChild(label); row.appendChild(input); box.appendChild(row);
+    }
+  }
+  async function loadSyConfig() {
+    try {
+      const data = await fetch('/api/sy/config').then((r) => r.json());
+      syConfig = data.entries || [];
+      renderSyConfig();
+    } catch (e) { setMessage(`读取 Sy 配置失败：${String(e)}`); }
+  }
+  $('btn-cfg').addEventListener('click', () => {
+    const panel = $('cfg-panel');
+    const open = !panel.classList.contains('open');
+    panel.classList.toggle('open', open);
+    $('btn-cfg').textContent = open ? '收起 Sy 配置' : 'Sy 配置';
+    if (open) loadSyConfig();
+  });
+  $('cfg-query').addEventListener('input', renderSyConfig);
+  $('cfg-reload').addEventListener('click', loadSyConfig);
   $('btn-log').addEventListener('click', () => {
     state.showLogs = !state.showLogs;
     $('log').classList.toggle('open', state.showLogs);

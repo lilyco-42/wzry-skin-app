@@ -1,0 +1,16 @@
+[package]
+name = "sycfg"
+description = "Pure-Rust SYCFG01 archive tooling for Sy 美化 configuration (bundle/check/preview/export)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.75"
+
+[[bin]]
+name = "skin-rs"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"

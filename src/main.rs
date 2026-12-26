@@ -8,6 +8,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 mod sy_launcher;
+mod syconfig;
 
 use lilyco::prelude::*;
 use schemars::JsonSchema;
@@ -955,6 +956,51 @@ fn handle_client(mut stream: TcpStream) {
     let (path, _query) = target.split_once('?').unwrap_or((target.as_str(), ""));
     match (method.as_str(), path) {
         ("GET", "/api/status") => json_response(&mut stream, "200 OK", &status_json()),
+        ("GET", "/api/sy/config") => json_response(&mut stream, "200 OK", &syconfig::status_json()),
+        ("POST", "/api/sy/set") => {
+            let _guard = action_lock().lock().unwrap_or_else(|e| e.into_inner());
+            let value: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+            let mut overrides: Vec<(String, String)> = Vec::new();
+            if let Some(obj) = value.get("overrides").and_then(|v| v.as_object()) {
+                for (k, v) in obj {
+                    let vs = match v {
+                        Value::String(s) => s.clone(),
+                        Value::Number(n) => n.to_string(),
+                        Value::Bool(b) => {
+                            if *b {
+                                "1".to_string()
+                            } else {
+                                "0".to_string()
+                            }
+                        }
+                        _ => continue,
+                    };
+                    overrides.push((k.clone(), vs));
+                }
+            } else if let Some(key) = value.get("key").and_then(|v| v.as_str()) {
+                let val = match value.get("value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Number(n)) => n.to_string(),
+                    Some(Value::Bool(b)) => {
+                        if *b {
+                            "1".to_string()
+                        } else {
+                            "0".to_string()
+                        }
+                    }
+                    _ => String::new(),
+                };
+                overrides.push((key.to_string(), val));
+            }
+            match syconfig::set_values(&overrides) {
+                Ok(v) => json_response(&mut stream, "200 OK", &v),
+                Err(e) => json_response(
+                    &mut stream,
+                    "400 Bad Request",
+                    &json!({"ok": false, "message": e}),
+                ),
+            }
+        }
         ("POST", "/api/root") | ("GET", "/api/root") => {
             json_response(&mut stream, "200 OK", &root_json())
         }
