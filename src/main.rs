@@ -7,7 +7,6 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-mod sy_launcher;
 mod syconfig;
 
 use lilyco::prelude::*;
@@ -15,7 +14,6 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const SY_CONFIG_DIR: &str = "/storage/emulated/0/Sy美化";
 const SY_CONFIG: &str = "/storage/emulated/0/Sy美化/Sy其他配置.py";
 const SY_GAME_MAP: &str = "/data/data/com.tencent.tmgp.sgame/files/sy美化配置.txt";
 const LOG_FILE: &str = "/data/local/tmp/wzry-skin-sy.log";
@@ -637,7 +635,11 @@ fn apply_skin(req: &ApplyReq) -> ApplyOut {
         if let Some(err) = text
             .lines()
             .rev()
-            .find(|line| sy_launcher::is_error_line(line))
+            .find(|line| {
+                line.contains("[wzry-sy-launcher]")
+                    || line.contains("open memory failed")
+                    || line.contains("resolve layout failed")
+            })
         {
             fatal = Some(format!("Sy 启动器失败：{}", err.trim()));
             break;
@@ -722,7 +724,7 @@ fn status_json() -> Value {
         "game_running": !pid.is_empty(),
         "game_pid": pid,
         "lite": lite,
-        "payload": sy_launcher::payload_dir().display().to_string(),
+        "core": "rust-live",
         "config": SY_CONFIG,
         "last_apply": last_apply_slot().lock().ok().and_then(|g| g.clone()),
         "log_tail": tail_log(8)
@@ -1045,34 +1047,6 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(|s| s == "--sy-supervisor").unwrap_or(false) {
         std::process::exit(sy_core::live::run_supervisor());
-    }
-    if args.get(1).map(|s| s == "--sy-verify").unwrap_or(false) {
-        match sy_launcher::verify() {
-            Ok(msg) => {
-                println!("{msg}");
-                std::process::exit(0);
-            }
-            Err(e) => {
-                eprintln!("[wzry-sy-launcher] {e}");
-                std::process::exit(1);
-            }
-        }
-    }
-    if args.get(1).map(|s| s == "--sy-import").unwrap_or(false) {
-        let Some(script) = args.get(2) else {
-            eprintln!("用法: wzry-skin-app --sy-import <sy美化.sh>");
-            std::process::exit(2);
-        };
-        match sy_launcher::import_from_sh(script) {
-            Ok(msg) => {
-                println!("{msg}");
-                std::process::exit(0);
-            }
-            Err(e) => {
-                eprintln!("[wzry-sy-launcher] {e}");
-                std::process::exit(1);
-            }
-        }
     }
     let serve_mode = args.len() <= 1
         || args

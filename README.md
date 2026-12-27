@@ -6,9 +6,8 @@
 
 ## 组件（均为 Rust）
 
-- `wzry-skin-app`（本仓库）：本地 HTTP 服务、静态页面内嵌（`include_str!`）、Root/游戏进程检测、应用/停止 Sy、`/api/sy/*` 配置读写
+- `wzry-skin-app`（本仓库）：本地 HTTP 服务、静态页面内嵌（`include_str!`）、Root/游戏进程检测、应用/停止 Rust 美化核心、`/api/sy/*` 配置读写
 - `sy-core/src/live.rs` + `sy-core/src/bin/sy-rs.rs`：纯 Rust 业务核心（`/proc/<pid>/mem` 读写、libil2cpp 签名/基址链解析、英雄/皮肤字段写入、UI/补特效/音效/j8 规则写入、状态与配置日志）；`wzry-skin-app --sy-supervisor` 直接运行该核心，不再加载闭源 `program`
-- `sy_launcher.rs`：旧版 payload 导入/校验工具（`--sy-import` / `--sy-verify`，仅迁移旧 `.sh` 负载时使用，运行时不再依赖）
 - `syconfig.rs` + `vendor/sycfg`：纯 Rust 实现 Sy `SYCFG01` 配置格式（编译/校验/读写 `Sy其他配置.py` 等 3 个文件），等价于旧 `skin-rs` 工具链
 - `web/embedded/index.html` + `web/public/`：纯 HTML/CSS/JS 页面、`heroes.json` 和全部英雄/皮肤图片经 `include_str!` / `include_dir!` 内嵌进二进制（不再需要 React / Node 构建，也不依赖 `web/dist`）
 - `sy-core/`：Sy 美化核心逻辑的独立 Rust 重写（91 项配置、8 项偏移表、`/proc/maps` 解析与 libil2cpp 签名校验、英雄皮肤配置写入、历史荣耀/巅峰历程解析、静默模式、状态内存抽象）以及 `live.rs` 真机内存读写/皮肤跟随逻辑、分路标对象链解析、`startup.rs` 模板初始化与版本检测，32 项单测全部通过
@@ -29,7 +28,6 @@
 - `WZRY_BIND` / `WZRY_PORT`：监听地址（默认 `127.0.0.1:8787`）
 - `WZRY_WEB_DIR`：额外静态素材目录（可选；优先使用内嵌的 `web/public/` 资源）
 - `WZRY_SY_CONFIG_DIR`：配置目录覆盖（默认 `/storage/emulated/0/Sy美化`）
-- `WZRY_PAYLOAD_DIR`：旧版 payload 导入/校验目录覆盖（默认本仓库 `payload/`，仅 `--sy-import`/`--sy-verify` 使用）
 
 ## 本地运行
 
@@ -38,8 +36,7 @@ cargo build --release
 ./target/release/wzry-skin-app --serve
 ```
 
-运行时不再需要 `payload/`：皮肤修改、补特效、音效、局内 UI 与 j8 规则全部由 `sy-core` 的 Rust 实现直接写入游戏进程内存。
-`payload/` 仅保留给旧版 `--sy-import` / `--sy-verify` 迁移命令；`program` 旧负载不入库。
+运行时不再需要也不加载 `payload/`：皮肤修改、补特效、音效、局内 UI 与 j8 规则全部由 `sy-core` 的 Rust 实现直接写入游戏进程内存。
 前端页面与英雄/皮肤图片（`web/embedded/` + `web/public/`）已入库并经 `include_str!` / `include_dir!` 内嵌进二进制，无需 Node 构建。
 
 也可以单独构建并运行纯 Rust 业务核心：
