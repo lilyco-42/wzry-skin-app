@@ -11,7 +11,7 @@
 - `sy_launcher.rs`：旧版 payload 导入/校验工具（`--sy-import` / `--sy-verify`，仅迁移旧 `.sh` 负载时使用，运行时不再依赖）
 - `syconfig.rs` + `vendor/sycfg`：纯 Rust 实现 Sy `SYCFG01` 配置格式（编译/校验/读写 `Sy其他配置.py` 等 3 个文件），等价于旧 `skin-rs` 工具链
 - `web/embedded/index.html` + `web/public/`：纯 HTML/CSS/JS 页面、`heroes.json` 和全部英雄/皮肤图片经 `include_str!` / `include_dir!` 内嵌进二进制（不再需要 React / Node 构建，也不依赖 `web/dist`）
-- `sy-core/`：Sy 美化核心逻辑的独立 Rust 重写（91 项配置、8 项偏移表、`/proc/maps` 解析与 libil2cpp 签名校验、英雄皮肤配置写入、历史荣耀/巅峰历程解析、静默模式、状态内存抽象）以及 `live.rs` 真机内存读写/皮肤跟随逻辑、`startup.rs` 模板初始化与版本检测，32 项单测全部通过
+- `sy-core/`：Sy 美化核心逻辑的独立 Rust 重写（91 项配置、8 项偏移表、`/proc/maps` 解析与 libil2cpp 签名校验、英雄皮肤配置写入、历史荣耀/巅峰历程解析、静默模式、状态内存抽象）以及 `live.rs` 真机内存读写/皮肤跟随逻辑、分路标对象链解析、`startup.rs` 模板初始化与版本检测，32 项单测全部通过
 - `sy-core/src/startup.rs`：复刻原程序启动流程（SELinux 日志、5 个配置模板按需创建、`dumpsys` 游戏版本校验、离线版本横幅）
 - `docs/SY_REVERSE_ENGINEERING.md` / `docs/SY_HIGH_LEVEL_PSEUDOCODE.md`：Sy `program` 的 SkVM 反虚拟化、模拟执行与业务逻辑逆向报告；`docs/devirt/` 为 4 个虚拟化函数的反虚拟化汇编
 

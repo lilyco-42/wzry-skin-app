@@ -123,6 +123,20 @@ pub struct UiChain {
 }
 
 #[derive(Debug, Clone, Default)]
+pub struct BranchChain {
+    pub root_addr: u64,
+    pub p1: u64,
+    pub p2: u64,
+    pub p3: u64,
+    pub ctrl_addr: u64,
+    pub field1_addr: u64,
+    pub field2_addr: u64,
+    pub ctrl_value: u32,
+    pub field1_value: u32,
+    pub field2_value: u32,
+}
+
+#[derive(Debug, Clone, Default)]
 pub struct AudioChain {
     pub offset_addr: u64,
     pub root: u64,
@@ -153,6 +167,7 @@ pub struct LiveLayout {
     pub j8_pointer: Option<u64>,
     pub j8_table_base: Option<u64>,
     pub ui: Option<UiChain>,
+    pub branch: Option<BranchChain>,
     pub effects_root_addr: Option<u64>,
     pub effects_table_ptr: Option<u64>,
     pub effects_base: Option<u64>,
@@ -282,6 +297,42 @@ fn resolve_audio_chain(mem: &LiveMemory, offset_addr: u64) -> Option<AudioChain>
     Some(AudioChain { offset_addr, root, p1, p2, p3, p4, array, blocks })
 }
 
+fn resolve_branch_chain(mem: &LiveMemory, ui: Option<&UiChain>) -> Option<BranchChain> {
+    let ui = ui?;
+    let root_addr = ui.base.wrapping_add(0x458);
+    let root = mask48(mem.read_u64(root_addr)?);
+    if root == 0 {
+        return None;
+    }
+    let p1 = mask48(mem.read_u64(root.wrapping_add(0x10))?);
+    if p1 == 0 {
+        return None;
+    }
+    let p2 = mask48(mem.read_u64(p1.wrapping_add(0x18))?);
+    if p2 == 0 {
+        return None;
+    }
+    let p3 = mask48(mem.read_u64(p2.wrapping_add(0xb8))?);
+    if p3 == 0 {
+        return None;
+    }
+    let ctrl_addr = p2.wrapping_add(0xc);
+    let field1_addr = p3.wrapping_add(0x18);
+    let field2_addr = p3.wrapping_add(0x1c);
+    Some(BranchChain {
+        root_addr,
+        p1: root,
+        p2,
+        p3,
+        ctrl_addr,
+        field1_addr,
+        field2_addr,
+        ctrl_value: mem.read_u32(ctrl_addr).unwrap_or(0),
+        field1_value: mem.read_u32(field1_addr).unwrap_or(0),
+        field2_value: mem.read_u32(field2_addr).unwrap_or(0),
+    })
+}
+
 fn resolve_effects_chain(mem: &LiveMemory, bss: Option<u64>) -> (Option<u64>, Option<u64>, Option<u64>) {
     let Some(bss) = bss else { return (None, None, None) };
     let root_addr = bss.wrapping_add(0x10448);
@@ -338,6 +389,7 @@ impl LiveLayout {
             }
             layout.chain = resolve_chain(mem, layout.offset_addrs[2]);
             layout.ui = resolve_ui_chain(mem, layout.offset_addrs[4]);
+            layout.branch = resolve_branch_chain(mem, layout.ui.as_ref());
             layout.audio = resolve_audio_chain(mem, layout.offset_addrs[3]);
         }
 
@@ -413,6 +465,16 @@ impl LiveLayout {
                 out,
                 "ui.chain: offset4=0x{:x} root=0x{:x} p1=0x{:x} p2=0x{:x} base=0x{:x}",
                 ui.offset_addr, ui.root, ui.p1, ui.p2, ui.base
+            );
+        }
+        if let Some(b) = &self.branch {
+            let _ = writeln!(
+                out,
+                "branch.chain: root_addr=0x{:x} p1=0x{:x} p2=0x{:x} p3=0x{:x} ctrl=0x{:x}({}) f1=0x{:x}({}) f2=0x{:x}({})",
+                b.root_addr, b.p1, b.p2, b.p3,
+                b.ctrl_addr, b.ctrl_value,
+                b.field1_addr, b.field1_value,
+                b.field2_addr, b.field2_value
             );
         }
         if let (Some(root), Some(table), Some(base)) = (self.effects_root_addr, self.effects_table_ptr, self.effects_base) {
@@ -919,6 +981,14 @@ pub fn probe(pid: i32) -> Result<String, String> {
                 "j8_pointer_addr=0x{addr:x} j8_table_base=0x{base:x} first3={first:?}\n"
             ));
         }
+    }
+    if let Some(b) = &layout.branch {
+        out.push_str(&format!(
+            "branch.values: ctrl=0x{:x}({}) field1=0x{:x}({}) field2=0x{:x}({})\n",
+            b.ctrl_addr, b.ctrl_value,
+            b.field1_addr, b.field1_value,
+            b.field2_addr, b.field2_value
+        ));
     }
     if let Some(base) = layout.effects_base {
         let enc = mem.read_u32(base);
