@@ -25,7 +25,7 @@
 ## 环境变量
 
 - `WZRY_BIND` / `WZRY_PORT`：监听地址（默认 `127.0.0.1:8787`）
-- `WZRY_WEB_DIR`：静态素材目录（默认自动探测 `web/dist`）
+- `WZRY_WEB_DIR`：额外静态素材目录（可选；优先使用内嵌的 `web/public/` 资源）
 - `WZRY_SY_CONFIG_DIR`：配置目录覆盖（默认 `/storage/emulated/0/Sy美化`）
 - `WZRY_PAYLOAD_DIR`：payload 目录覆盖（默认本仓库 `payload/`）
 
@@ -36,9 +36,21 @@ cargo build --release
 ./target/release/wzry-skin-app --serve
 ```
 
-`payload/`（`program` + `offsets.txt`）与 `web/dist/`（英雄/皮肤图片与 `heroes.json`）不入库，
-需自行放置；`program` 仍为闭源 Sy 美化负载，Rust 侧只负责校验、启动与配置管理。
+`payload/`（`program` + `offsets.txt`）不入库，需自行放置；`program` 仍为闭源 Sy 美化负载，Rust 侧只负责校验、启动与配置管理。
+前端页面与英雄/皮肤图片（`web/embedded/` + `web/public/`）已入库并经 `include_str!` / `include_dir!` 内嵌进二进制，无需 Node 构建。
+
+## 测试
+
+```bash
+cargo test --locked
+cargo test --manifest-path sy-core/Cargo.toml --locked
+```
 
 ## GitHub Actions
 
-`.github/workflows/build.yml`：自动 release 构建并上传 `target/release/wzry-skin-app`。
+`.github/workflows/build.yml`：push/PR 时运行 `sy-core` 20 项单测并交叉构建 Linux x86_64 与 Android arm64 产物；
+打 `v*` 或数字 tag 时自动创建 GitHub Release 并附带两个二进制。
+
+## 许可
+
+[MIT](LICENSE) © lilyco-42

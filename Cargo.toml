@@ -2,6 +2,9 @@
 name = "wzry-skin-app"
 version = "0.1.0"
 edition = "2021"
+description = "王者美化 · Sy 皮肤更换 App（Rust 服务端 + 内嵌前端，payload 本地保存）"
+license = "MIT"
+repository = "https://github.com/lilyco-42/wzry-skin-app"
 
 [dependencies]
 lilyco = { path = "vendor/lilyco/crates/lilyco" }

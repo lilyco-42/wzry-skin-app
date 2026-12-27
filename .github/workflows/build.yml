@@ -1,16 +1,20 @@
-name: build
+name: build-release
 
 on:
   push:
     branches: [main]
+    tags: ["v*", "[0-9]*"]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
 
 jobs:
-  build:
+  test:
+    name: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +22,76 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Test sy-core
+        run: cargo test --manifest-path sy-core/Cargo.toml --locked
+
+      - name: Build and test wzry-skin-app
+        run: |
+          cargo test --locked
+          cargo build --release --locked
+
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+          - target: aarch64-linux-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Configure Android NDK linker
+        if: matrix.target == 'aarch64-linux-android'
+        run: |
+          set -e
+          toolchain="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          {
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$toolchain/aarch64-linux-android24-clang"
+            echo "CC_aarch64_linux_android=$toolchain/aarch64-linux-android24-clang"
+            echo "AR_aarch64_linux_android=$toolchain/llvm-ar"
+          } >> "$GITHUB_ENV"
+
       - name: Build release
-        run: cargo build --release --locked
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Prepare artifact
+        run: |
+          set -e
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/wzry-skin-app" \
+            "dist/wzry-skin-app-${{ matrix.target }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wzry-skin-app-linux-x86_64
-          path: target/release/wzry-skin-app
+          name: wzry-skin-app-${{ matrix.target }}
+          path: dist/
           if-no-files-found: error
+
+  release:
+    name: Publish Release
+    if: github.ref_type == 'tag'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Show artifacts
+        run: find artifacts -type f | sort
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true
