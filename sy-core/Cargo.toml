@@ -12,3 +12,7 @@ path = "src/lib.rs"
 [[bin]]
 name = "sy-core"
 path = "src/main.rs"
+
+[[bin]]
+name = "sy-rs"
+path = "src/bin/sy-rs.rs"

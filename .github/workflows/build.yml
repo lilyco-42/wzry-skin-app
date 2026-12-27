@@ -59,7 +59,11 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build release
-        run: cargo build --release --locked --target ${{ matrix.target }}
+        run: |
+          set -e
+          cargo build --release --locked --target ${{ matrix.target }}
+          cargo build --release --locked --manifest-path sy-core/Cargo.toml \
+            --target ${{ matrix.target }} --bin sy-rs
 
       - name: Prepare artifact
         run: |
@@ -67,6 +71,8 @@ jobs:
           mkdir -p dist
           cp "target/${{ matrix.target }}/release/wzry-skin-app" \
             "dist/wzry-skin-app-${{ matrix.target }}"
+          cp "sy-core/target/${{ matrix.target }}/release/sy-rs" \
+            "dist/sy-rs-${{ matrix.target }}"
 
       - uses: actions/upload-artifact@v4
         with:

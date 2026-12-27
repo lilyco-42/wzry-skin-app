@@ -16,4 +16,5 @@ flate2 = "1"
 tar = "0.4"
 sha2 = "0.10"
 sycfg = { path = "vendor/sycfg" }
+sy-core = { path = "sy-core" }
 include_dir = "0.7"

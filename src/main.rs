@@ -192,7 +192,7 @@ fn tail_log(n: usize) -> Vec<String> {
 }
 
 fn sy_running() -> bool {
-    su_capture("(pgrep -f '^/data/local/tmp/[.]wzry-sy-' || pgrep -f '^/data/local/tmp/[.]sxy-v4') | head -1")
+    su_capture("(pgrep -f '^/data/local/tmp/[.]wzry-sy-' || pgrep -f '^/data/local/tmp/[w]zry-skin-app --sy-supervisor' || pgrep -f '^/data/local/tmp/[.]sxy-v4') | head -1")
         .map(|r| r.ok && !r.stdout.trim().is_empty())
         .unwrap_or(false)
 }
@@ -462,20 +462,6 @@ fn apply_skin(req: &ApplyReq) -> ApplyOut {
             applied: false,
             running: false,
             message: "Root 权限未授权，无法启动 Sy 美化".into(),
-            hero_id: req.hero_id,
-            hero_name,
-            skin_index: req.skin_index,
-            skin_name,
-            log_tail: Vec::new(),
-        };
-    }
-
-    if let Err(e) = sy_launcher::load_verified() {
-        return ApplyOut {
-            ok: false,
-            applied: false,
-            running: false,
-            message: format!("Sy payload 不可用：{e}"),
             hero_id: req.hero_id,
             hero_name,
             skin_index: req.skin_index,
@@ -1058,7 +1044,7 @@ fn serve() {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(|s| s == "--sy-supervisor").unwrap_or(false) {
-        std::process::exit(sy_launcher::supervise());
+        std::process::exit(sy_core::live::run_supervisor());
     }
     if args.get(1).map(|s| s == "--sy-verify").unwrap_or(false) {
         match sy_launcher::verify() {

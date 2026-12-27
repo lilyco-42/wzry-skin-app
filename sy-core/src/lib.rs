@@ -1,6 +1,7 @@
 pub mod config;
 pub mod game_config;
 pub mod history;
+pub mod live;
 pub mod maps;
 pub mod offsets;
 pub mod peak;
