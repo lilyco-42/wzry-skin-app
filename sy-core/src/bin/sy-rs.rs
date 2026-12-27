@@ -38,6 +38,10 @@ fn resolve_pid(args: &[String]) -> Option<i32> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
+    if args.is_empty() {
+        let code = live::run_supervisor();
+        return ExitCode::from(code as u8);
+    }
     let cmd = args.first().map(String::as_str).unwrap_or("run");
 
     match cmd {
@@ -150,10 +154,6 @@ fn main() -> ExitCode {
                 eprintln!("self-test failed");
                 ExitCode::from(1)
             }
-        }
-        "" => {
-            let code = live::run_supervisor();
-            ExitCode::from(code as u8)
         }
         other => {
             eprintln!("unknown command: {other}\n\n{HELP}");

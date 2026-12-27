@@ -7,6 +7,7 @@ pub mod offsets;
 pub mod peak;
 pub mod proc;
 pub mod silent;
+pub mod startup;
 pub mod status;
 
 pub use config::{SyConfig, CONFIG_KEYS};

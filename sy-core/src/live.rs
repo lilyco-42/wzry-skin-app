@@ -981,6 +981,7 @@ pub fn default_supervisor_options() -> RunOptions {
 }
 
 pub fn run_supervisor() -> i32 {
+    crate::startup::print_runtime_logs();
     let opts = default_supervisor_options();
     let outcome = run(&opts);
     if outcome.last_ok { 0 } else { 1 }
