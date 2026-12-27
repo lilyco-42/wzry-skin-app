@@ -551,14 +551,14 @@ pub fn apply_live_audio_writes(mem: &LiveMemory, blocks: &[u64]) -> usize {
     done
 }
 
-fn read_game_config() -> Option<(String, GameConfig)> {
+fn read_game_config() -> Option<(String, String, GameConfig)> {
     for path in [
         GAME_CONFIG_PATH,
         "/data/data/com.tencent.tmgp.sgame/files/sy美化配置.txt",
     ] {
         if let Ok(text) = fs::read_to_string(path) {
             let cfg = GameConfig::parse(&text);
-            return Some((text, cfg));
+            return Some((path.to_string(), text, cfg));
         }
     }
     None
@@ -593,6 +593,54 @@ pub struct RunOutcome {
     pub last_ok: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SkinDecision {
+    /// Target to write into the game skin field when it differs from `current`.
+    pub write_target: Option<u32>,
+    /// Target baseline that becomes active after a successful apply (or when
+    /// the game already shows the configured target).
+    pub new_target: Option<u32>,
+    /// Skin observed in-game that should be recorded back to sy美化配置.txt
+    /// because the config target has not changed externally.
+    pub sync_config: Option<u32>,
+}
+
+pub fn decide_skin(
+    current: u32,
+    config_target: Option<u32>,
+    last_target: Option<u32>,
+    apply_skin: bool,
+    sync_config: bool,
+) -> SkinDecision {
+    let mut out = SkinDecision::default();
+    let mut final_skin = current;
+    let mut chosen = current;
+
+    if apply_skin {
+        if let Some(target) = config_target {
+            let need_apply = last_target != Some(target) || (current == 0 && target != 0);
+            if need_apply {
+                if current != target {
+                    out.write_target = Some(target);
+                    final_skin = target;
+                }
+                out.new_target = Some(target);
+                chosen = target;
+            }
+        }
+    }
+
+    if sync_config && final_skin != 0 && config_target != Some(final_skin) {
+        let config_unchanged = config_target == last_target || config_target.is_none();
+        if config_unchanged {
+            out.sync_config = Some(final_skin);
+            chosen = final_skin;
+        }
+    }
+    let _ = chosen;
+    out
+}
+
 fn run_one_game(pid: i32, opts: &RunOptions) -> (bool, bool) {
     let mem = match LiveMemory::open(pid) {
         Ok(m) => m,
@@ -621,6 +669,7 @@ fn run_one_game(pid: i32, opts: &RunOptions) -> (bool, bool) {
     let mut last_feature_state: Option<(u32, u32, u32, SyConfig)> = None;
     let mut last_hero: u32 = 0;
     let mut last_skin: u32 = 0;
+    let mut last_target: Option<u32> = None;
     let mut j8_done = false;
     let mut audio_done = false;
     let max_iter = if let Some(n) = opts.iterations {
@@ -664,44 +713,82 @@ fn run_one_game(pid: i32, opts: &RunOptions) -> (bool, bool) {
                     if last_skin != 0 {
                         println!("【保存】英雄{last_hero}的皮肤={last_skin}");
                     }
+                    last_target = None;
                 }
                 last_hero = hero_id;
 
                 let game_cfg = read_game_config();
-                let target = game_cfg
-                    .as_ref()
-                    .and_then(|(_, gc)| gc.skin_for_hero(hero_id));
-                let skip_id = if opts.apply_skin {
-                    target.unwrap_or(skin_id)
-                } else {
-                    skin_id
+                let (cfg_path, cfg_text, config_target) = match &game_cfg {
+                    Some((path, text, gc)) => (
+                        Some(path.clone()),
+                        Some(text.clone()),
+                        gc.skin_for_hero(hero_id),
+                    ),
+                    None => (None, None, None),
                 };
-                let chosen = if target.is_some() { skip_id } else { skin_id };
                 let current = skin_id;
+                let mut final_skin = current;
+                let mut chosen = current;
+                let decision = decide_skin(
+                    current,
+                    config_target,
+                    last_target,
+                    opts.apply_skin,
+                    opts.sync_config,
+                );
+                if let Some(t) = decision.write_target {
+                    if apply_skin_write(&mem, &chain, hero_id, current, t) {
+                        final_skin = t;
+                        chosen = t;
+                        if decision.new_target == Some(t) {
+                            last_target = Some(t);
+                        }
+                    }
+                } else if let Some(t) = decision.new_target {
+                    final_skin = current;
+                    chosen = t;
+                    if current == t {
+                        last_target = Some(t);
+                    }
+                }
 
-                let state = (hero_id, current, chosen, camp_val);
+                if let Some(sync_skin) = decision.sync_config {
+                    if let (Some(path), Some(text)) = (cfg_path.clone(), cfg_text.clone()) {
+                        let res = update_hero_skin(
+                            Some(&text),
+                            hero_id,
+                            sync_skin,
+                            &path,
+                            Path::new(&path)
+                                .parent()
+                                .map(|p| p.exists())
+                                .unwrap_or(false),
+                        );
+                        if fs::write(&path, res.content.as_bytes()).is_ok() {
+                            for l in res.logs {
+                                println!("{l}");
+                            }
+                            println!("更新英雄皮肤配置完成: {hero_id} {sync_skin}");
+                            final_skin = sync_skin;
+                            chosen = sync_skin;
+                            last_target = Some(sync_skin);
+                        }
+                    }
+                }
+
+                let state = (hero_id, final_skin, chosen, camp_val);
                 let display_changed = last_state != Some(state);
                 if display_changed {
-                    println!("【保持】使用上次皮肤={current}");
-                    println!("\x1b[0;32m美化英雄ID: {hero_id} 当前皮肤ID: {current}\x1b[0m");
+                    if !opts.apply_skin || config_target.is_none() || chosen == final_skin {
+                        println!("【保持】使用上次皮肤={current}");
+                    }
+                    println!(
+                        "\x1b[0;32m美化英雄ID: {hero_id} 当前皮肤ID: {final_skin}\x1b[0m"
+                    );
                     println!(
                         "self_hero_id: {hero_id}, skip: {current}, skip_id={chosen}"
                     );
                     last_state = Some(state);
-                }
-
-                let mut final_skin = current;
-                if opts.apply_skin && chosen != current {
-                    if apply_skin_write(&mem, &chain, hero_id, current, chosen) {
-                        final_skin = chosen;
-                        println!(
-                            "\x1b[0;32m美化英雄ID: {hero_id} 当前皮肤ID: {final_skin}\x1b[0m"
-                        );
-                        println!(
-                            "self_hero_id: {hero_id}, skip: {current}, skip_id={final_skin}"
-                        );
-                        last_state = Some((hero_id, final_skin, chosen, camp_val));
-                    }
                 }
 
                 let feature_state = (hero_id, final_skin, chosen, sy_cfg_now.clone());
@@ -754,22 +841,6 @@ fn run_one_game(pid: i32, opts: &RunOptions) -> (bool, bool) {
                         j8_done = true;
                     } else {
                         println!("[j8规则] 本次没更新成功（继续用现有表；10 分钟后自动重试）");
-                    }
-                }
-
-                if opts.sync_config && final_skin != 0 && target != Some(final_skin) {
-                    if let Some((text, _)) = read_game_config() {
-                        let res = update_hero_skin(
-                            Some(&text),
-                            hero_id,
-                            final_skin,
-                            GAME_CONFIG_PATH,
-                            Path::new("/data/user/0/com.tencent.tmgp.sgame/files").exists(),
-                        );
-                        let _ = fs::write(GAME_CONFIG_PATH, res.content.as_bytes());
-                        for l in res.logs {
-                            println!("{l}");
-                        }
                     }
                 }
 
@@ -863,7 +934,7 @@ pub fn probe(pid: i32) -> Result<String, String> {
         cfg.values.values().filter(|v| !v.trim().is_empty() && *v != "0").count(),
         cfg.values.values().filter(|v| v.trim().is_empty() || *v == "0").count()
     ));
-    if let Some((_, gc)) = read_game_config() {
+    if let Some((_, _, gc)) = read_game_config() {
         out.push_str(&format!(
             "game_config: entries={} remove_other={} patch_effects={}\n",
             gc.hero_skins.len(),
@@ -944,5 +1015,48 @@ mod tests {
     fn default_offsets_match_template() {
         assert_eq!(DEFAULT_OFFSETS[0], 0x3649c0);
         assert_eq!(DEFAULT_OFFSETS[7], 0x3a2b60);
+    }
+
+    #[test]
+    fn decision_applies_new_config_target() {
+        let d = decide_skin(0, Some(7), None, true, true);
+        assert_eq!(d.write_target, Some(7));
+        assert_eq!(d.new_target, Some(7));
+        assert_eq!(d.sync_config, None);
+    }
+
+    #[test]
+    fn decision_does_not_reapply_unchanged_target() {
+        let d = decide_skin(7, Some(7), Some(7), true, true);
+        assert_eq!(d, SkinDecision::default());
+    }
+
+    #[test]
+    fn decision_records_in_game_skin_change_when_config_unchanged() {
+        let d = decide_skin(6, Some(7), Some(7), true, true);
+        assert_eq!(d.write_target, None);
+        assert_eq!(d.sync_config, Some(6));
+    }
+
+    #[test]
+    fn decision_reapplies_config_target_after_game_reset_to_zero() {
+        let d = decide_skin(0, Some(7), Some(7), true, true);
+        assert_eq!(d.write_target, Some(7));
+        assert_eq!(d.sync_config, None);
+    }
+
+    #[test]
+    fn decision_applies_external_config_change_even_if_previously_applied() {
+        let d = decide_skin(7, Some(8), Some(7), true, true);
+        assert_eq!(d.write_target, Some(8));
+        assert_eq!(d.new_target, Some(8));
+        assert_eq!(d.sync_config, None);
+    }
+
+    #[test]
+    fn decision_records_skin_when_no_config_entry_exists() {
+        let d = decide_skin(5, None, None, true, true);
+        assert_eq!(d.write_target, None);
+        assert_eq!(d.sync_config, Some(5));
     }
 }
